@@ -3,6 +3,7 @@ import { AuthProvider } from './context/AuthContext';
 import PrivateRoute from './components/PrivateRoute';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import Dashboard from './pages/Dashboard';
 
 const App = () => {
   return (
@@ -15,9 +16,7 @@ const App = () => {
             path="/"
             element={
               <PrivateRoute>
-                <div className="text-white text-center mt-20 text-2xl">
-                  🚀 Dashboard Coming Soon...
-                </div>
+                <Dashboard />
               </PrivateRoute>
             }
           />

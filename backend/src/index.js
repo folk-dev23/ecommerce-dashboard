@@ -3,6 +3,8 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 require('dotenv').config();
 
+const seedDB = require('./utils/seed');
+
 const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
@@ -28,6 +30,10 @@ const startServer = async () => {
   try {
     await mongoose.connect(mongoUri);
     console.log('✅ MongoDB connected');
+
+    // Seed ข้อมูลจำลอง
+    await seedDB(mongoUri);
+
     app.listen(PORT, () => console.log(`✅ Server running on port ${PORT}`));
   } catch (err) {
     console.error('❌ MongoDB error:', err);

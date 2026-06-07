@@ -3,6 +3,8 @@ import Layout from '../components/Layout';
 import RevenueChart from '../components/RevenueChart';
 import CategoryChart from '../components/CategoryChart';
 import DailyOrdersChart from '../components/DailyOrdersChart';
+import TopProducts from '../components/TopProducts';
+import RecentOrders from '../components/RecentOrders';
 import api from '../api/axios';
 
 const Dashboard = () => {
@@ -10,21 +12,28 @@ const Dashboard = () => {
   const [revenue, setRevenue] = useState([]);
   const [categories, setCategories] = useState([]);
   const [dailyOrders, setDailyOrders] = useState([]);
+  const [topProducts, setTopProducts] = useState([]);
+  const [recentOrders, setRecentOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchAll = async () => {
       try {
-        const [overviewRes, revenueRes, categoriesRes, dailyRes] = await Promise.all([
-          api.get('/api/dashboard/overview'),
-          api.get('/api/dashboard/revenue'),
-          api.get('/api/dashboard/categories'),
-          api.get('/api/dashboard/orders-daily'),
-        ]);
+        const [overviewRes, revenueRes, categoriesRes, dailyRes, topRes, recentRes] =
+          await Promise.all([
+            api.get('/api/dashboard/overview'),
+            api.get('/api/dashboard/revenue'),
+            api.get('/api/dashboard/categories'),
+            api.get('/api/dashboard/orders-daily'),
+            api.get('/api/dashboard/top-products'),
+            api.get('/api/dashboard/recent-orders'),
+          ]);
         setOverview(overviewRes.data);
         setRevenue(revenueRes.data);
         setCategories(categoriesRes.data);
         setDailyOrders(dailyRes.data);
+        setTopProducts(topRes.data);
+        setRecentOrders(recentRes.data);
       } catch (err) {
         console.error(err);
       } finally {
@@ -83,6 +92,16 @@ const Dashboard = () => {
       {/* Charts Row 2 */}
       <div className="mb-8">
         <DailyOrdersChart data={dailyOrders} />
+      </div>
+
+      {/* Top Products + Recent Orders */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-1">
+          <TopProducts data={topProducts} />
+        </div>
+        <div className="lg:col-span-2">
+          <RecentOrders data={recentOrders} />
+        </div>
       </div>
     </Layout>
   );

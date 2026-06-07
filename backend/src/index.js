@@ -5,6 +5,7 @@ require('dotenv').config();
 
 const seedDB = require('./utils/seed');
 const authRoutes = require('./routes/auth');
+const dashboardRoutes = require('./routes/dashboard');
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.get('/', (req, res) => {
   res.json({ message: 'E-commerce Dashboard API is running 🚀' });
 });
 app.use('/api/auth', authRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 const PORT = process.env.PORT || 5000;
 

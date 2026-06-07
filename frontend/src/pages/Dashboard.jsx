@@ -1,23 +1,37 @@
 import { useEffect, useState } from 'react';
 import Layout from '../components/Layout';
+import RevenueChart from '../components/RevenueChart';
+import CategoryChart from '../components/CategoryChart';
+import DailyOrdersChart from '../components/DailyOrdersChart';
 import api from '../api/axios';
 
 const Dashboard = () => {
   const [overview, setOverview] = useState(null);
+  const [revenue, setRevenue] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [dailyOrders, setDailyOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchOverview = async () => {
+    const fetchAll = async () => {
       try {
-        const res = await api.get('/api/dashboard/overview');
-        setOverview(res.data);
+        const [overviewRes, revenueRes, categoriesRes, dailyRes] = await Promise.all([
+          api.get('/api/dashboard/overview'),
+          api.get('/api/dashboard/revenue'),
+          api.get('/api/dashboard/categories'),
+          api.get('/api/dashboard/orders-daily'),
+        ]);
+        setOverview(overviewRes.data);
+        setRevenue(revenueRes.data);
+        setCategories(categoriesRes.data);
+        setDailyOrders(dailyRes.data);
       } catch (err) {
         console.error(err);
       } finally {
         setLoading(false);
       }
     };
-    fetchOverview();
+    fetchAll();
   }, []);
 
   if (loading) {
@@ -58,6 +72,17 @@ const Dashboard = () => {
             {overview?.products?.toLocaleString()}
           </p>
         </div>
+      </div>
+
+      {/* Charts Row 1 */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <RevenueChart data={revenue} />
+        <CategoryChart data={categories} />
+      </div>
+
+      {/* Charts Row 2 */}
+      <div className="mb-8">
+        <DailyOrdersChart data={dailyOrders} />
       </div>
     </Layout>
   );
